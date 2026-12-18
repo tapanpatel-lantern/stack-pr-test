@@ -1,0 +1,21 @@
+name: approve
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number to approve
+        required: true
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: approve with the workflow token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          gh pr review "${{ inputs.pr }}" --repo "${{ github.repository }}" --approve 2>&1 \
+            | while IFS= read -r l; do printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$l"; done
